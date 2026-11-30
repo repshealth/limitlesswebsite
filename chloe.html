@@ -342,11 +342,27 @@
     state.step = Math.max(1, state.step - 1);
     renderQuiz();
   });
+
+  // Sends the lead into the REPS CRM sub account for this coach. Never blocks the page.
+  function sendLead(clientSlug, formName, name, email, answers){
+    try {
+      fetch('https://repshealthgrowth.com/api/forms', {
+        method: 'POST', mode: 'cors', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client: clientSlug, source: 'quiz', form: formName, name: name, email: email,
+          page: location.pathname, answers: answers })
+      }).catch(function(){});
+    } catch (err) {}
+  }
+  function lbl(defs,id){ for (var i=0;i<defs.length;i++){ if (defs[i].id===id) return defs[i].label; } return id; }
   document.getElementById('cp-form').addEventListener('submit', function(e){
     e.preventDefault();
     state.name = document.getElementById('cp-name').value;
     state.email = document.getElementById('cp-email').value;
     if (state.name && state.email){
+      sendLead('limitless-chloe', 'Chloe page quiz', state.name, state.email, [
+        ['Goal', lbl(goalDefs, state.goal)], ['Experience', lbl(experienceDefs, state.experience)], ['Coach', 'Chloe']
+      ]);
       state.step = 4;
       renderQuiz();
     }

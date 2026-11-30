@@ -574,9 +574,15 @@
       answers.email = form.email.value.trim();
       if (!answers.name || !answers.email) return;
 
-      // TODO: send `answers` to your GHL form action / webhook here
-      // before relying on this for real leads. Right now it only
-      // updates the page.
+      // Sends the lead into the REPS CRM sub account for Taimar.
+      try {
+        fetch('https://repshealthgrowth.com/api/forms', {
+          method: 'POST', mode: 'cors', keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ client: 'limitless-taimar', source: 'quiz', form: 'Taimar page quiz', name: answers.name, email: answers.email,
+            page: location.pathname, answers: [['Goal', answers.goal], ['Experience', answers.experience], ['Time per week', answers.time], ['Coach', 'Taimar']] })
+        }).catch(function () {});
+      } catch (err) {}
 
       thanksName.textContent = answers.name;
       showStep(5);
