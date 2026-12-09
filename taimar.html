@@ -80,8 +80,8 @@
     .tw-quiz-option.is-selected .tw-radio-dot { border-color: var(--lilac); }
     .tw-quiz-option.is-selected .tw-radio-dot::after { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--lilac); }
 
-    .tw-page input[type=text], .tw-page input[type=email] { width: 100%; padding: 17px 20px; border-radius: 12px; border: 2px solid var(--line); font-size: 15px; color: var(--ink); background: #fff; }
-    .tw-page input[type=text]:focus, .tw-page input[type=email]:focus { outline: none; border-color: var(--lilac); }
+    .tw-page input[type=text], .tw-page input[type=email], input[type=tel] { width: 100%; padding: 17px 20px; border-radius: 12px; border: 2px solid var(--line); font-size: 15px; color: var(--ink); background: #fff; }
+    .tw-page input[type=text]:focus, .tw-page input[type=email], input[type=tel]:focus { outline: none; border-color: var(--lilac); }
     .tw-page label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 9px; text-transform: uppercase; letter-spacing: .04em; }
 
     .tw-star { width: 16px; height: 16px; }
@@ -480,6 +480,10 @@
               <label for="twQuizEmail">Email Address</label>
               <input id="twQuizEmail" name="email" type="email" placeholder="you@email.com" required>
             </div>
+            <div>
+              <label for="twQuizPhone">Phone Number</label>
+              <input id="twQuizPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+()\s\-]{7,}" title="Please enter a valid phone number" placeholder="Your phone number" required>
+            </div>
             <button type="submit" class="tw-btn-primary-lg">Get My Personalised Plan</button>
           </form>
         </div>
@@ -572,14 +576,15 @@
       e.preventDefault();
       answers.name = form.name.value.trim();
       answers.email = form.email.value.trim();
-      if (!answers.name || !answers.email) return;
+      answers.phone = form.phone.value.trim();
+      if (!answers.name || !answers.email || !answers.phone) return;
 
       // Sends the lead into the REPS CRM sub account for Taimar.
       try {
         fetch('https://repshealthgrowth.com/api/forms', {
           method: 'POST', mode: 'cors', keepalive: true,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client: 'limitless-taimar', source: 'quiz', form: 'Taimar page quiz', name: answers.name, email: answers.email,
+          body: JSON.stringify({ client: 'limitless-taimar', source: 'quiz', form: 'Taimar page quiz', name: answers.name, email: answers.email, phone: answers.phone,
             page: location.pathname, answers: [['Goal', answers.goal], ['Experience', answers.experience], ['Time per week', answers.time], ['Coach', 'Taimar']] })
         }).catch(function () {});
       } catch (err) {}

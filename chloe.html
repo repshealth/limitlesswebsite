@@ -37,8 +37,8 @@
   .radio-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s ease;}
   .quiz-option.selected .radio-dot{border-color:var(--lilac);}
   .quiz-option.selected .radio-dot::after{content:'';width:11px;height:11px;border-radius:50%;background:var(--lilac);}
-  input[type=text],input[type=email]{width:100%;padding:17px 20px;border-radius:12px;border:2px solid var(--line);font-size:15px;color:var(--ink);background:#fff;}
-  input[type=text]:focus,input[type=email]:focus{outline:none;border-color:var(--lilac);}
+  input[type=text],input[type=email], input[type=tel]{width:100%;padding:17px 20px;border-radius:12px;border:2px solid var(--line);font-size:15px;color:var(--ink);background:#fff;}
+  input[type=text]:focus,input[type=email], input[type=tel]:focus{outline:none;border-color:var(--lilac);}
   label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:9px;text-transform:uppercase;letter-spacing:.04em;}
   .star{width:16px;height:16px;}
   .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:72px;align-items:center;padding-top:88px;padding-bottom:88px;}
@@ -237,6 +237,10 @@
               <label for="cp-email">Email Address</label>
               <input id="cp-email" type="email" placeholder="you@email.com" required>
             </div>
+            <div>
+              <label for="cp-phone">Phone Number</label>
+              <input id="cp-phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+()\s\-]{7,}" title="Please enter a valid phone number" placeholder="Your phone number" required>
+            </div>
             <button type="submit" class="btn-primary-lg" style="width:100%;margin-top:8px;">Get My Coaching Plan</button>
           </form>
         </div>
@@ -344,12 +348,12 @@
   });
 
   // Sends the lead into the REPS CRM sub account for this coach. Never blocks the page.
-  function sendLead(clientSlug, formName, name, email, answers){
+  function sendLead(clientSlug, formName, name, email, phone, answers){
     try {
       fetch('https://repshealthgrowth.com/api/forms', {
         method: 'POST', mode: 'cors', keepalive: true,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client: clientSlug, source: 'quiz', form: formName, name: name, email: email,
+        body: JSON.stringify({ client: clientSlug, source: 'quiz', form: formName, name: name, email: email, phone: phone,
           page: location.pathname, answers: answers })
       }).catch(function(){});
     } catch (err) {}
@@ -359,8 +363,9 @@
     e.preventDefault();
     state.name = document.getElementById('cp-name').value;
     state.email = document.getElementById('cp-email').value;
-    if (state.name && state.email){
-      sendLead('limitless-chloe', 'Chloe page quiz', state.name, state.email, [
+    state.phone = document.getElementById('cp-phone').value.trim();
+    if (state.name && state.email && state.phone){
+      sendLead('limitless-chloe', 'Chloe page quiz', state.name, state.email, state.phone, [
         ['Goal', lbl(goalDefs, state.goal)], ['Experience', lbl(experienceDefs, state.experience)], ['Coach', 'Chloe']
       ]);
       state.step = 4;
@@ -371,6 +376,7 @@
     state = { step: 1, goal: '', experience: '', name: '', email: '' };
     document.getElementById('cp-name').value = '';
     document.getElementById('cp-email').value = '';
+    document.getElementById('cp-phone').value = '';
     renderQuiz();
   });
 
